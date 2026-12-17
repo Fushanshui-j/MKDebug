@@ -2,6 +2,29 @@
 
 查看视图层级和 Objective-C 运行时成员。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
 
+## 运行完整示例
+
+```bash
+git clone https://github.com/Fushanshui-j/MKDebug.git
+open MKDebug/Example/MKDebugExample.xcodeproj
+```
+
+用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKDebugExample.xcodeproj)，选择 **MKDebugExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
+
+[查看完整示例源码](Example/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
+
+<img src="Docs/Example.jpg" width="280" alt="MKDebug 示例在 iPhone 模拟器中的运行效果">
+
+### 操作步骤与预期结果
+
+用 Debug 配置打开「视图检查」。点击中央按钮，按钮变为「已输出 · 再次检查」，在 Xcode 中按 ⇧⌘Y 查看输出。
+
+1. 从 `mk_printProperties()` 开始，查看按钮本身暴露给 Objective-C 的属性。
+2. 在 `mk_printViewHierarchy(includeMembers: false)` 的树中定位 UIButton 的父视图。先看结构能减少无关输出。
+3. 调用 `mk_printMethods(includeInherited: true, matching: "title")`，只看包含 title 的方法。将关键字换成 image 可验证过滤结果。
+
+切换 Release 后，示例按钮会提示使用 Debug。业务项目也要把调用放进 `#if DEBUG`，否则 Release 编译时找不到条件编译掉的方法。
+
 ## 集成
 
 ### Swift Package Manager
@@ -24,15 +47,6 @@ pod 'MKDebug', :git => 'https://github.com/Fushanshui-j/MKDebug.git', :branch =>
 
 执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 运行示例
-
-将 [Example/MKExample.swift](Example/MKExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
-
-```swift
-window?.rootViewController = MKDebugExample()
-```
-
-以 Debug 配置运行，点击页面中央按钮。控制台先打印 UIView 与 UIButton 的层级，再列出名称包含 title 的方法。
 
 ## 从视图树定位控件
 
